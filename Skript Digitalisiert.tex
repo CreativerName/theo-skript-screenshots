@@ -1,0 +1,132 @@
+% =====================================================================
+%  Skript Theoretische Physik II -- Elektrodynamik
+%  zur Vorlesung von Prof. Norbert Kaiser, TU Muenchen, WS 2022/2023
+%  Rekonstruierter LaTeX-Quelltext (pdfLaTeX)
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage[a4paper,left=2.4cm,right=2.4cm,top=2.9cm,bottom=2.66cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{esint}
+\usepackage{dsfont}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathmorphing,decorations.markings,patterns,shapes.geometric,3d}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+
+% Absatzformat wie parskip.sty v1 (TeX Live 2017)
+\makeatletter
+\parskip=0.5\baselineskip \advance\parskip by 0pt plus 2pt
+\parindent=\z@
+\def\@listI{\leftmargin\leftmargini \topsep\z@ \parsep\parskip \itemsep\z@}
+\let\@listi\@listI
+\@listi
+\def\@listii{\leftmargin\leftmarginii \labelwidth\leftmarginii
+  \advance\labelwidth-\labelsep \topsep\z@ \parsep\parskip \itemsep\z@}
+\def\@listiii{\leftmargin\leftmarginiii \labelwidth\leftmarginiii
+  \advance\labelwidth-\labelsep \topsep\z@ \parsep\parskip \itemsep\z@}
+\partopsep=\z@
+\makeatother
+
+\numberwithin{equation}{section}
+\setcounter{tocdepth}{1}
+
+% ---------------------------------------------------------------------
+%  Skizzen: digitalisierte TikZ-Fassung (Standard) oder Originalscans
+% ---------------------------------------------------------------------
+\newif\ifOriginalSkizzen
+\OriginalSkizzenfalse   % \OriginalSkizzentrue -> eingescannte Originale
+\newcommand{\skizze}[2]{%
+  \ifOriginalSkizzen
+    \includegraphics[width=#1]{Bilder/original/#2.png}%
+  \else
+    \resizebox{#1}{!}{\input{Bilder/#2.tex}}%
+  \fi}
+
+% Skizze links, Text rechts (Minipages wie im Original, getrennt durch ein Leerzeichen)
+\newenvironment{skizzetext}[2]
+  {\par\noindent\begin{minipage}{#1}\skizze{#1}{#2}\end{minipage}\hspace{3.65pt}%
+   \begin{minipage}{\dimexpr\textwidth-#1-3.65pt\relax}}
+  {\end{minipage}\par}
+
+% wie skizzetext, aber mit eigener Breite der linken Box: {Boxbreite}{Skizzenbreite}{Name}
+\newenvironment{skizzetextb}[3]
+  {\par\noindent\begin{minipage}{#1}\skizze{#2}{#3}\end{minipage}\hspace{3.65pt}%
+   \begin{minipage}{\dimexpr\textwidth-#1-3.65pt\relax}}
+  {\end{minipage}\par}
+% wie textskizze, aber mit eigener Breite der linken Textbox: {Textbreite}{Skizzenbreite}{Name}
+\newenvironment{textskizzeb}[3]
+  {\par\noindent\def\tsbreite{#2}\def\tsname{#3}\begin{minipage}{#1}}
+  {\end{minipage}\hspace{3.65pt}\begin{minipage}{\tsbreite}\skizze{\tsbreite}{\tsname}\end{minipage}\par}
+
+% Text links, Skizze rechts
+\newenvironment{textskizze}[2]
+  {\par\noindent\def\tsbreite{#1}\def\tsname{#2}%
+   \begin{minipage}{\dimexpr\textwidth-#1-3.65pt\relax}}
+  {\end{minipage}\hspace{3.65pt}\begin{minipage}{\tsbreite}\skizze{\tsbreite}{\tsname}\end{minipage}\par}
+
+% einheitlicher Stil der Skizzen
+\tikzset{
+  sk/.style={line width=0.6pt,line cap=round,line join=round},
+  pf/.style={-{Triangle[open,length=2.2mm,width=1.8mm]},line width=0.6pt},
+  pfv/.style={-{Triangle[length=2.2mm,width=1.8mm]},line width=0.6pt},
+  hl/.style={dashed,gray,line width=0.4pt},
+  mittelpfeil/.style={postaction={decorate},decoration={markings,
+     mark=at position #1 with {\arrow{Straight Barb[length=1.6mm,width=2.2mm]}}}},
+  mittelpfeil/.default=0.5,
+}
+
+% ---------------------------------------------------------------------
+%  Abkuerzungen
+% ---------------------------------------------------------------------
+\newcommand{\rot}{\operatorname{rot}}
+\renewcommand{\div}{\operatorname{div}}
+\newcommand{\grad}{\operatorname{grad}}
+\newcommand{\vnabla}{\vec{\nabla}}
+\newcommand{\vr}{\vec{r}\,}
+
+% eingerahmte Gleichung ueber die volle Textbreite
+\newenvironment{rahmen}
+  {\par\vspace{8.6pt}\noindent\begin{lrbox}{0}\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}%
+   \abovedisplayshortskip=\abovedisplayskip\belowdisplayshortskip=\belowdisplayskip
+   \vspace{0pt}}
+  {\par\vspace{-3.4pt}\end{minipage}\end{lrbox}\fbox{\usebox{0}}\par\vspace{13.5pt}}
+
+\begin{document}
+
+% ---------------------------------------------------------------------
+%  Titel und Inhaltsverzeichnis
+% ---------------------------------------------------------------------
+\pagenumbering{Alph}
+\thispagestyle{empty}
+\begin{center}
+  {\huge\bfseries Skript\\ Theoretische Physik II\\ Elektrodynamik\par}
+  \vspace{0.8em}
+  {\large\bfseries zur Vorlesung von Prof. Norbert Kaiser\par}
+  \vspace{1em}
+  Technische Universität München
+
+  Wintersemester 2022/2023
+\end{center}
+\vspace{1em}
+\tableofcontents
+\newpage
+\pagenumbering{arabic}
+
+\setcounter{section}{-1}
+\input{kapitel/kap0}
+\input{kapitel/kap1}
+\input{kapitel/kap2}
+\input{kapitel/kap3}
+\input{kapitel/kap4}
+\input{kapitel/kap5}
+\input{kapitel/kap6}
+\input{kapitel/kap7}
+\appendix
+\input{kapitel/anhang}
+
+\end{document}
